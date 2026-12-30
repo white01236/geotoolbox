@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GeoPipe · 遥感工具箱与工具编排智能体</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo">P</div>
+      <div>
+        <h1>GeoPipe <span>工具箱与编排智能体</span></h1>
+        <p>遥感 / CV 工具集 · 自然语言 Tool Calling · 多步流水线</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <span id="modeBadge" class="badge">规则规划</span>
+      <span id="nativeBadge" class="badge native">检测 C++ 内核…</span>
+      <span id="statsBadge" class="badge subtle">加载中…</span>
+      <button id="themeBtn" class="icon-btn" title="切换明暗主题">◐</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="sidebar-head"><span>输入影像</span></div>
+      <div class="form-block">
+        <label class="field-label">主影像（第 1 张）</label>
+        <select id="primarySel"></select>
+        <label class="field-label">第二影像（NDVI 的 Red / 两期变化检测）</label>
+        <select id="secondarySel"></select>
+        <div class="upload-row">
+          <input type="file" id="uploadFile" accept="image/*,.png,.pgm,.ppm">
+          <button id="uploadBtn" class="secondary-btn">上传入库</button>
+        </div>
+        <div id="imgPreview" class="img-preview"></div>
+      </div>
+
+      <div class="sidebar-head"><span>工具目录（点击加入序列）</span><span id="seqCount" class="muted">0</span></div>
+      <div id="toolList" class="tool-list"></div>
+    </aside>
+
+    <main class="main">
+      <div class="panel-head">
+        <h2>用自然语言编排工具流水线</h2>
+        <p>智能体把指令解析为带参数的工具调用序列，逐步执行并传递影像数据流；也支持箭头 DSL，如 <code>对比度拉伸 -&gt; Otsu -&gt; 连通域</code>。</p>
+      </div>
+
+      <div class="quick-row" id="quickRow">
+        <button class="chip" data-q="计算 NDVI 并提取植被区域">NDVI + 植被提取</button>
+        <button class="chip" data-q="计算 NDWI 水体指数并提取水体目标">NDWI + 水体提取</button>
+        <button class="chip" data-q="对比两期影像的变化区域">两期变化检测</button>
+        <button class="chip" data-q="增强对比度后做 Otsu 阈值并提取连通域">增强 + 分割 + 目标</button>
+        <button class="chip" data-q="平滑去噪后做 Sobel 边缘提取">去噪 + 边缘</button>
+        <button class="chip" data-q="对比度拉伸 2% 到 98% -> 形态学开运算 -> 连通域">箭头 DSL 示例</button>
+      </div>
+
+      <div id="sequenceBar" class="sequence-bar"></div>
+
+      <form id="runForm" class="composer">
+        <textarea id="queryInput" rows="3" placeholder="例如：先增强对比度，再用 Otsu 阈值分割并统计连通域面积"></textarea>
+        <div class="row-actions">
+          <button class="primary-btn" type="submit">规划并执行 →</button>
+          <button class="secondary-btn" type="button" id="planOnlyBtn">只看执行计划</button>
+          <button class="secondary-btn" type="button" id="clearSeqBtn">清空手动序列</button>
+          <button class="secondary-btn" type="button" id="benchBtn">C++ 性能基准</button>
+        </div>
+      </form>
+
+      <div id="benchBox" class="result-area"></div>
+      <div id="planBox" class="result-area"></div>
+      <div id="result" class="result-area"></div>
+    </main>
+
+    <aside class="inspector">
+      <div class="sidebar-head"><span>执行轨迹</span></div>
+      <div id="traceBody" class="trace-body"><p class="muted">执行后显示每一步的工具调用记录。</p></div>
+      <div class="sidebar-head"><span>最近执行历史</span></div>
+      <div id="historyBody" class="trace-body"></div>
+    </aside>
+  </div>
+
+  <footer class="app-footer">思考，行动和改变 · white01236 · <a href="https://github.com/white01236/geotoolbox" target="_blank" rel="noopener">GitHub 源码</a> · <a href="https://white01236.github.io/-white01236.github.io/" target="_blank" rel="noopener">个人主页</a></footer>
+  <div id="toast" class="toast"></div>
+  <script src="/static/app.js"></script>
+</body>
+</html>
