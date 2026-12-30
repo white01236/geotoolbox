@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GeoPipe · 遥感工具箱与工具编排智能体</title>
+  <meta name="description" content="white01236 的 GeoPipe 工具箱与编排智能体：14 个遥感/CV 算子、C++17 性能内核、自然语言流水线编排。">
+  <script async src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-analytics@latest/lib/analytics.global.js"></script>
+  <style>
+    :root { color-scheme: dark light; --bg:#0b0f17; --surface:#141c2b; --border:rgba(148,163,184,.2); --text:#e9eff8; --muted:#98a7be; --accent:#34d399; --green:#34d399; }
+    @media (prefers-color-scheme: light) { :root { --bg:#f8fafc; --surface:#fff; --border:rgba(15,23,42,.12); --text:#0f172a; --muted:#52627a; --accent:#059669; --green:#059669; } }
+    * { box-sizing:border-box; }
+    body { margin:0; background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif; line-height:1.7; }
+    a { color:inherit; text-decoration:none; }
+    .wrap { width:min(920px,calc(100% - 36px)); margin:auto; padding:36px 0 64px; }
+    .nav { display:flex; flex-wrap:wrap; gap:14px; font-size:13px; color:var(--muted); padding-bottom:22px; border-bottom:1px solid var(--border); }
+    .nav a:hover { color:var(--accent); }
+    .hero { padding:48px 0 30px; }
+    .kicker { font-size:12px; letter-spacing:.12em; font-weight:700; color:var(--green); text-transform:uppercase; }
+    h1 { font-size:clamp(28px,5vw,44px); letter-spacing:-.03em; margin:10px 0 12px; }
+    .lead { color:var(--muted); max-width:66ch; font-size:15px; }
+    .actions { display:flex; flex-wrap:wrap; gap:12px; margin-top:26px; }
+    .btn { display:inline-block; padding:10px 18px; border-radius:10px; font-size:14px; font-weight:600; border:1px solid var(--border); }
+    .btn-primary { background:var(--green); color:#06281c; border-color:transparent; }
+    .btn-primary:hover { filter:brightness(1.08); }
+    .btn:hover { border-color:var(--accent); }
+    .url { margin-top:14px; font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:12px; color:var(--muted); word-break:break-all; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:16px; margin-top:34px; }
+    .card { background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:20px 22px; }
+    h2 { font-size:14px; margin:0 0 12px; color:var(--accent); letter-spacing:.04em; }
+    ul { margin:0; padding-left:18px; color:var(--muted); font-size:13.5px; }
+    li + li { margin-top:8px; }
+    strong { color:var(--text); }
+    pre { margin:0; padding:14px 16px; background:var(--surface); border:1px solid var(--border); border-radius:10px; overflow:auto; font-size:12.5px; color:var(--text); }
+    .note { margin-top:16px; font-size:12.5px; color:var(--muted); }
+    footer { margin-top:44px; padding-top:20px; border-top:1px solid var(--border); font-size:12.5px; color:var(--muted); display:flex; flex-wrap:wrap; justify-content:space-between; gap:12px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <nav class="nav" aria-label="站点导航">
+      <a href="https://white01236.github.io/-white01236.github.io/">← 返回个人主页</a>
+      <a href="https://github.com/white01236/geotoolbox">GitHub 源码</a>
+      <a href="https://github.com/white01236/codeloom">CodeLoom</a>
+      <a href="https://github.com/white01236/geokb">GeoKB</a>
+    </nav>
+
+    <header class="hero">
+      <span class="kicker">Project 03 · 在研 · 骨架已开源</span>
+      <h1>GeoPipe · 小型工具箱与编排智能体</h1>
+      <p class="lead">把遥感影像处理封装成可组合的算子与 C++17 性能内核，由智能体理解自然语言自动规划多步流水线，输出指标、可视化与调用轨迹。</p>
+      <div class="actions">
+        <a class="btn btn-primary" href="https://geopipe-toolbox.app.workbuddy.host/?sharecode=M4HNK2TNBN" target="_blank" rel="noopener">打开在线应用 ↗</a>
+        <a class="btn" href="https://github.com/white01236/geotoolbox#readme" target="_blank" rel="noopener">README 与运行说明 ↗</a>
+      </div>
+      <p class="url">在线入口：https://geopipe-toolbox.app.workbuddy.host/?sharecode=M4HNK2TNBN</p>
+    </header>
+
+    <div class="grid">
+      <section class="card">
+        <h2>已落地功能</h2>
+        <ul>
+          <li><strong>14 个遥感 / CV 算子</strong>：对比度拉伸、伽马、均衡化、平滑、锐化、Sobel、Otsu、形态学、连通域、NDVI、NDWI、假彩色、变化检测、统计</li>
+          <li><strong>C++17 性能内核</strong>：MSVC / g++ / clang++ 自动发现与编译，ctypes 调用，14/14 算子覆盖，数值一致性校验与性能基准</li>
+          <li><strong>智能编排</strong>：自然语言规则规划、箭头 DSL、手动工具序列与可选 LLM JSON 计划，多步流水线自动流转</li>
+          <li><strong>双入口</strong>：Web 工作台 + <code>cli.py</code>（tools / plan / run / bench），附带 6 张合成遥感示例影像</li>
+        </ul>
+      </section>
+      <section class="card">
+        <h2>技术栈与本地运行</h2>
+        <ul>
+          <li>Python 标准库 HTTP 服务 · NumPy · C++17 / ctypes</li>
+          <li><code>contextvars</code> 后端切换 · CLI + Web 工作台 · unittest</li>
+        </ul>
+        <pre style="margin-top:14px">git clone https://github.com/white01236/geotoolbox.git
+cd geotoolbox
+pip install -r requirements.txt
+python server.py
+# 打开 http://127.0.0.1:8000</pre>
+      </section>
+    </div>
+
+    <p class="note">说明：本页为 GitHub Pages 静态项目入口；影像算子与 C++ 内核需要后端环境，请点击「打开在线应用」体验完整交互。</p>
+
+    <footer>
+      <span>© 2026 white01236 · 思考，行动和改变</span>
+      <a href="https://white01236.github.io/-white01236.github.io/">个人主页 ↑</a>
+    </footer>
+  </div>
+</body>
+</html>
