@@ -21,6 +21,7 @@ SOURCE = CPP_DIR / "geo_kernels.cpp"
 BUILD_DIR = CPP_DIR / "build"
 BINARY_NAME = "geo_kernels.dll" if sys.platform == "win32" else "libgeo_kernels.so"
 BINARY = BUILD_DIR / BINARY_NAME
+CONSOLE_ENCODING = "mbcs" if os.name == "nt" else "utf-8"
 
 _state: dict = {"attempted": False, "lib": None, "status": None}
 
@@ -44,7 +45,7 @@ def _msvc_compiler() -> tuple[Path, Path] | None:
         try:
             r = subprocess.run(
                 [str(vswhere), "-all", "-products", "*", "-property", "installationPath"],
-                capture_output=True, text=True, encoding="mbcs", errors="replace", timeout=15,
+                capture_output=True, text=True, encoding=CONSOLE_ENCODING, errors="replace", timeout=15,
             )
             installs = [Path(line.strip()) for line in r.stdout.splitlines() if line.strip()]
         except Exception:
@@ -67,7 +68,7 @@ def _msvc_env(vcvars: Path) -> dict:
     """取得 MSVC 编译环境，并从磁盘补齐 Windows SDK 的 Include/Lib 路径。"""
     r = subprocess.run(
         ["cmd.exe", "/d", "/c", "call", str(vcvars), "&&", "set"],
-        capture_output=True, text=True, encoding="mbcs", errors="replace", timeout=60,
+        capture_output=True, text=True, encoding=CONSOLE_ENCODING, errors="replace", timeout=60,
     )
     env = dict(os.environ)
     for line in r.stdout.splitlines():
@@ -135,7 +136,7 @@ def _compile() -> tuple[bool, str, str]:
             cmd = [str(compiler), "/nologo", "/O2", "/std:c++17", "/utf-8", "/LD", f"/Fe:{BINARY_NAME}", str(SOURCE)]
             cwd = BUILD_DIR
         r = subprocess.run(cmd, cwd=cwd, env=env, capture_output=True,
-                           text=True, encoding="mbcs", errors="replace", timeout=180)
+                           text=True, encoding=CONSOLE_ENCODING, errors="replace", timeout=180)
         if r.returncode != 0 or not BINARY.is_file():
             return False, kind, (r.stdout + r.stderr).strip()[-600:]
         return True, kind, ""

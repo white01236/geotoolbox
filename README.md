@@ -6,7 +6,7 @@
 ![License: MIT](https://img.shields.io/badge/License-MIT-green)
 ![Status](https://img.shields.io/badge/status-在研原型-orange)
 
-> ← [返回个人主页](https://white01236.github.io/-white01236.github.io/) ｜ 同系列项目：[CodeLoom](https://github.com/white01236/codeloom) · [GeoKB](https://github.com/white01236/geokb) · [GeoPipe](https://github.com/white01236/geotoolbox)
+> [在线体验 ↗](https://geopipe-toolbox.app.workbuddy.host/?sharecode=M4HNK2TNBN) ｜ ← [返回个人主页](https://white01236.github.io/-white01236.github.io/) ｜ 同系列项目：[CodeLoom](https://github.com/white01236/codeloom) · [GeoKB](https://github.com/white01236/geokb) · [GeoPipe](https://github.com/white01236/geotoolbox)
 
 「小型工具箱与工具编排智能体」的可运行骨架：把遥感/CV 处理能力封装成带参数 schema 的工具，由智能体按自然语言自动规划多步流水线、依次执行并传递影像数据流，输出每一步指标、可视化与工具调用轨迹。默认**完全离线**，规则规划器确定性运行，无需大模型 API；计算密集算子已下沉为 **C++ 性能内核**（MSVC / g++ / clang++ 自动编译），无编译器时自动降级到 numpy。
 

@@ -184,7 +184,7 @@ class Handler(BaseHTTPRequestHandler):
 
 def main():
     port = int(os.environ.get("PORT", "8000"))
-    host = os.environ.get("HOST", "127.0.0.1")
+    host = os.environ.get("HOST", "0.0.0.0")
     samples.ensure_samples()
     server = ThreadingHTTPServer((host, port), Handler)
     print(f"GeoPipe 工具编排智能体已启动：http://{host}:{port}")
