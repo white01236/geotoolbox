@@ -503,3 +503,29 @@ GEO_EXPORT int geo_change(const double* a, const double* b, int h, int w,
     metrics[2] = thr;
     return 0;
 }
+
+// 假彩色合成：mode=0 时输出 NIR-R-G（rgb 为 RGB，nir 为单波段）；
+// mode=1 时输出 RGB 通道重排近似假彩色 [G, R, B]。
+GEO_EXPORT int geo_false_color(const uint8_t* rgb, const uint8_t* nir, int h, int w,
+                               int channels, int mode, uint8_t* dst) {
+    if (!valid_shape(h, w) || !rgb || !dst) return -1;
+    const size_t n = static_cast<size_t>(h) * w;
+    if (mode == 0) {
+        if (!nir || channels < 3) return -1;
+        for (size_t i = 0; i < n; ++i) {
+            dst[3 * i] = nir[i];
+            dst[3 * i + 1] = rgb[3 * i];
+            dst[3 * i + 2] = rgb[3 * i + 1];
+        }
+    } else if (mode == 1) {
+        if (channels < 3) return -1;
+        for (size_t i = 0; i < n; ++i) {
+            dst[3 * i] = rgb[3 * i + 1];
+            dst[3 * i + 1] = rgb[3 * i];
+            dst[3 * i + 2] = rgb[3 * i + 2];
+        }
+    } else {
+        return -1;
+    }
+    return 0;
+}

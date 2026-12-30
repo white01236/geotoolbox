@@ -421,6 +421,8 @@ def ndwi(ctx, params):
 
 @tool("rs.false_color", "假彩色合成", "遥感", "利用 NIR/R/G 组合生成标准假彩色影像，突出植被", [])
 def false_color(ctx, params):
+    if out := _native("rs.false_color", ctx, params):
+        return out
     img = ctx["image"]
     sec = ctx.get("secondary")
     if sec is not None and img.bands >= 3:

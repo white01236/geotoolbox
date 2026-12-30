@@ -136,6 +136,10 @@ class GeoPipeTest(unittest.TestCase):
                                          "secondary": samples.get_sample_image("scene-nir.png")}, {}),
             (tools.run_tool, "rs.change_detect", {"image": samples.get_sample_image("scene-nir.png"),
                                                   "secondary": samples.get_sample_image("scene-nir-t2.png")}, {}),
+            (tools.run_tool, "rs.false_color", {"image": samples.get_sample_image("scene-rgb.png"),
+                                                "secondary": samples.get_sample_image("scene-nir.png")}, {}),
+            (tools.run_tool, "rs.false_color", {"image": samples.get_sample_image("scene-rgb.png"),
+                                                "secondary": None}, {}),
         ]
         for _, name, ctx, params in pairs:
             token = tools.BACKEND.set("numpy")
@@ -159,6 +163,36 @@ class GeoPipeTest(unittest.TestCase):
             self.assertTrue(row["match"], row)
             self.assertGreater(row["cpp_ms"], 0)
             self.assertGreater(row["numpy_ms"], 0)
+
+
+class CliTest(unittest.TestCase):
+    def test_cli_commands(self):
+        import subprocess
+        import sys
+        root = Path(__file__).resolve().parent.parent
+        out = subprocess.run([sys.executable, "cli.py", "tools", "--native"],
+                             cwd=root, capture_output=True, text=True, timeout=30)
+        self.assertEqual(out.returncode, 0, out.stderr)
+        self.assertIn("rs.false_color", out.stdout)
+        self.assertIn("共 14 个工具", out.stdout)
+
+        out = subprocess.run([sys.executable, "cli.py", "plan", "计算 NDVI 并提取植被区域"],
+                             cwd=root, capture_output=True, text=True, timeout=30)
+        self.assertEqual(out.returncode, 0, out.stderr)
+        self.assertIn("rs.ndvi", out.stdout)
+        self.assertIn("image.blobs", out.stdout)
+
+        out_png = Path(tempfile.gettempdir()) / "geopipe_cli_test.png"
+        out = subprocess.run(
+            [sys.executable, "cli.py", "run", "计算 NDVI 并提取植被区域",
+             "--sample", "scene-nir.png", "--secondary-sample", "scene-red.png",
+             "--out", str(out_png), "--metrics"],
+            cwd=root, capture_output=True, text=True, timeout=60,
+        )
+        self.assertEqual(out.returncode, 0, out.stderr)
+        self.assertIn("状态：ok", out.stdout)
+        self.assertTrue(out_png.is_file() and out_png.stat().st_size > 100)
+        out_png.unlink(missing_ok=True)
 
 
 if __name__ == "__main__":

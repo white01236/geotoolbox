@@ -15,6 +15,7 @@ NATIVE_TOOLS = {
     "image.stats", "image.stretch_contrast", "image.gamma", "image.equalize",
     "image.smooth", "image.sharpen", "image.sobel", "image.otsu",
     "image.morphology", "image.blobs", "rs.ndvi", "rs.ndwi", "rs.change_detect",
+    "rs.false_color",
 }
 
 _MORPH_OPS = {"dilate": 0, "erode": 1, "open": 2, "close": 3}
@@ -50,6 +51,7 @@ def _bind(lib):
         "geo_ndvi": ([P_D, P_D, ctypes.c_int, ctypes.c_int, P_U8, P_D], ctypes.c_int),
         "geo_ndwi": ([P_D, P_D, ctypes.c_int, ctypes.c_int, P_U8, P_D], ctypes.c_int),
         "geo_change": ([P_D, P_D, ctypes.c_int, ctypes.c_int, ctypes.c_double, P_U8, P_D], ctypes.c_int),
+        "geo_false_color": ([P_U8, P_U8, ctypes.c_int, ctypes.c_int, ctypes.c_int, ctypes.c_int, P_U8], ctypes.c_int),
     }
     for name, (args, ret) in sigs.items():
         fn = getattr(lib, name)
@@ -392,12 +394,35 @@ def _change_detect(ctx, params):
     }
 
 
+def _false_color(ctx, params):
+    img = ctx["image"]
+    sec = ctx.get("secondary")
+    h, w = img.height, img.width
+    dst = np.empty((h, w, 3), dtype=np.uint8)
+    src_arr, src_ptr = _u8(img.array)
+    if sec is not None and img.bands >= 3:
+        nir_arr, nir_ptr = _u8(sec.gray)
+        _call("geo_false_color", src_ptr, nir_ptr, h, w, img.bands, 0, dst.ctypes.data_as(P_U8))
+        note = "NIR-R-G 标准假彩色"
+    elif img.bands >= 3:
+        _call("geo_false_color", src_ptr, None, h, w, img.bands, 1, dst.ctypes.data_as(P_U8))
+        note = "RGB 通道重排近似假彩色"
+    else:
+        raise ValueError("假彩色合成需要 RGB 影像（可选配第二张 NIR 波段）")
+    return {
+        "image": ImageData(dst, img.name + "·假彩色", 3, note=note),
+        "message": f"完成 {note}",
+        "metrics": {"mode": note},
+        "backend": "cpp",
+    }
+
+
 _DISPATCH = {
     "image.stats": _stats, "image.stretch_contrast": _stretch, "image.gamma": _gamma,
     "image.equalize": _equalize, "image.smooth": _smooth, "image.sharpen": _sharpen,
     "image.sobel": _sobel, "image.otsu": _otsu, "image.morphology": _morphology,
     "image.blobs": _blobs, "rs.ndvi": _ndvi, "rs.ndwi": _ndwi,
-    "rs.change_detect": _change_detect,
+    "rs.change_detect": _change_detect, "rs.false_color": _false_color,
 }
 
 

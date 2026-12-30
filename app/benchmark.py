@@ -17,6 +17,7 @@ BENCH_TOOLS = [
     ("image.stretch_contrast", {"low": 2, "high": 98}),
     ("image.morphology", {"op": "open", "kernel": 5}),
     ("image.stats", {}),
+    ("rs.false_color", {}),
 ]
 
 
@@ -61,8 +62,10 @@ def run(size: int = 512, repeats: int = 3, tool: str | None = None) -> dict:
     for name, params in selected:
         if name not in tools.TOOLS or name not in tools.cpp_kernels.NATIVE_TOOLS:
             continue
-        py_ms, py_out = _time_run(name, ctx, params, "numpy", repeats)
-        cpp_ms, cpp_out = _time_run(name, ctx, params, "cpp", repeats)
+        case_ctx = ({"image": _make_image(size, 3), "secondary": _make_image(size, 1)}
+                    if name == "rs.false_color" else ctx)
+        py_ms, py_out = _time_run(name, case_ctx, params, "numpy", repeats)
+        cpp_ms, cpp_out = _time_run(name, case_ctx, params, "cpp", repeats)
         a, b = py_out["image"], cpp_out["image"]
         if a is None or b is None:
             max_diff = 0
