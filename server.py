@@ -13,7 +13,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlparse
 
-from app import benchmark, cpp_kernels, executor, imageio, native, planner, samples, store, tools
+from app import batch, benchmark, cpp_kernels, executor, imageio, native, planner, samples, store, tools
 
 BASE_DIR = Path(__file__).resolve().parent
 STATIC_DIR = BASE_DIR / "static"
@@ -160,6 +160,23 @@ class Handler(BaseHTTPRequestHandler):
                 secondary = _resolve_image(data["secondary"]) if data.get("secondary") else None
                 plan = planner.plan(data.get("query", ""), data.get("steps"))
                 result = executor.execute(plan, primary, secondary)
+                self._send_json(result)
+                return
+
+            if path == "/api/batch":
+                directory = data.get("directory", "")
+                if not directory:
+                    raise ValueError("缺少 directory（待处理影像目录）")
+                result = batch.run_directory(
+                    data.get("query", ""), directory,
+                    pattern=data.get("pattern", "*"),
+                    steps=data.get("steps"),
+                    secondary_dir=data.get("secondary_dir"),
+                    out_dir=data.get("out_dir"),
+                    save_images=bool(data.get("save_images")),
+                )
+                result["csv"] = batch.to_csv(result)
+                result["markdown"] = batch.to_markdown(result)
                 self._send_json(result)
                 return
 

@@ -14,7 +14,7 @@ import json
 import sys
 from pathlib import Path
 
-from app import benchmark, executor, imageio, planner, samples, tools
+from app import batch, benchmark, executor, imageio, planner, samples, tools
 
 
 def _load_arg(path: str | None, sample: str | None, label: str) -> imageio.ImageData:
@@ -103,6 +103,29 @@ def cmd_run(args) -> int:
     return 0 if result["status"] == "ok" else 1
 
 
+def cmd_batch(args) -> int:
+    result = batch.run_directory(
+        args.query, args.dir, pattern=args.pattern,
+        steps=_explicit_steps(args.step), secondary_dir=args.secondary_dir,
+        out_dir=args.out_dir, save_images=bool(args.out_dir),
+    )
+    print(f"流水线：{' → '.join(result['steps'])} · 目录：{result['directory']}")
+    print(f"汇总：共 {result['total']} 张，成功 {result['ok']}，失败 {result['failed']}")
+    for row in result["items"]:
+        mark = "OK " if row["status"] == "ok" else "ERR"
+        note = row["message"] or "；".join(f"{k}={v}" for k, v in row["metrics"].items()) or "-"
+        print(f"  [{mark}] {row['file']}  C++×{row['cpp_steps']}  {row['elapsed_ms']} ms  {note}")
+    if args.csv:
+        Path(args.csv).write_text(batch.to_csv(result), encoding="utf-8")
+        print(f"CSV 清单已保存：{Path(args.csv).resolve()}")
+    if args.report:
+        Path(args.report).write_text(batch.to_markdown(result), encoding="utf-8")
+        print(f"Markdown 报告已保存：{Path(args.report).resolve()}")
+    if not args.csv and not args.report:
+        print(batch.to_markdown(result))
+    return 0 if result["failed"] == 0 else 1
+
+
 def cmd_bench(args) -> int:
     r = benchmark.run(size=args.size, repeats=args.repeats, tool=args.tool)
     if not r["available"]:
@@ -139,6 +162,17 @@ def main() -> int:
     p_run.add_argument("--out", help="保存最终影像到 PNG 路径")
     p_run.add_argument("--metrics", action="store_true", help="打印每步指标")
     p_run.set_defaults(func=cmd_run)
+
+    p_batch = sub.add_parser("batch", help="批量目录处理并导出结果清单")
+    p_batch.add_argument("query", help="自然语言、箭头 DSL 或任意文本（配合 --step）")
+    p_batch.add_argument("--dir", required=True, help="待处理影像目录")
+    p_batch.add_argument("--pattern", default="*", help="文件名通配符，默认 *（仅匹配 png/pgm/ppm）")
+    p_batch.add_argument("--step", action="append", help="显式工具名或 工具名:JSON参数（可重复）")
+    p_batch.add_argument("--secondary-dir", help="第二时相影像目录（按同名文件配对）")
+    p_batch.add_argument("--out-dir", help="保存每张结果影像到该目录")
+    p_batch.add_argument("--csv", help="导出 CSV 清单路径")
+    p_batch.add_argument("--report", help="导出 Markdown 报告路径")
+    p_batch.set_defaults(func=cmd_batch)
 
     p_bench = sub.add_parser("bench", help="C++ / NumPy 性能与一致性基准")
     p_bench.add_argument("--size", type=int, default=256)

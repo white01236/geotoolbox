@@ -117,9 +117,25 @@ python cli.py run "计算 NDVI 并提取植被区域" --sample scene-nir.png --s
 python cli.py run "Sobel 边缘提取" --input ./image.png --out edge.png
 python cli.py run "流水线" --step image.gamma:'{"gamma":0.7}' --step image.sobel --sample scene-gray.png --out edge.png
 python cli.py bench --size 256 --repeats 3
+python cli.py batch "Sobel 边缘提取" --dir ./scenes --pattern "*.png" --out-dir ./results --csv report.csv --report report.md
 ```
 
 支持 `--input` / `--secondary` 读取本地 PNG/PGM/PPM，或 `--sample` / `--secondary-sample` 使用内置示例影像；`--out` 保存最终结果为 PNG；`--step` 可显式指定工具与 JSON 参数。
+
+### 批量目录处理与结果清单
+
+`batch` 子命令对目录内每张影像执行同一流水线，单张失败不影响后续，并把逐文件结果导出为清单：
+
+```bash
+python cli.py batch "计算 NDVI 并提取植被区域" --dir ./scenes-t1 --secondary-dir ./scenes-t2 \
+    --out-dir ./results --csv ndvi_report.csv --report ndvi_report.md
+```
+
+- `--pattern` 支持文件名通配符（默认 `*`，仅匹配 png/pgm/ppm）；
+- `--secondary-dir` 按同名文件配对第二时相影像（变化检测、NDVI 等双输入工具）；
+- `--out-dir` 同时保存每张影像的处理结果 PNG；
+- `--csv` 导出 Excel 可直接打开的清单（UTF-8 BOM），`--report` 导出 Markdown 报告；
+- API 等价入口：`POST /api/batch`，请求体含 `directory`、`query`、`pattern`、`secondary_dir`、`save_images` 等字段，响应内置 `csv` 与 `markdown` 文本。
 
 ## 测试
 

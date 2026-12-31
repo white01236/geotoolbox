@@ -7,7 +7,7 @@ from pathlib import Path
 
 import numpy as np
 
-from app import benchmark, cpp_kernels, executor, imageio, native, planner, samples, store, tools
+from app import batch, benchmark, cpp_kernels, executor, imageio, native, planner, samples, store, tools
 
 
 class GeoPipeTest(unittest.TestCase):
@@ -163,6 +163,75 @@ class GeoPipeTest(unittest.TestCase):
             self.assertTrue(row["match"], row)
             self.assertGreater(row["cpp_ms"], 0)
             self.assertGreater(row["numpy_ms"], 0)
+
+
+class BatchTest(unittest.TestCase):
+    def _make_dir(self, tmp: str, count: int = 3) -> Path:
+        root = Path(tmp) / "scenes"
+        root.mkdir()
+        samples.ensure_samples()
+        for i in range(count):
+            img = samples.get_sample_image("scene-nir.png")
+            (root / f"tile-{i}.png").write_bytes(
+                base64.b64decode(imageio.encode_png(img.array).split(",", 1)[1]))
+        # 一个不支持的文件，应被忽略而非报错
+        (root / "ignore.txt").write_text("not an image", encoding="utf-8")
+        return root
+
+    def test_discover_images_ignores_unsupported(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self._make_dir(tmp)
+            files = batch.discover_images(root)
+            self.assertEqual(len(files), 3)
+            self.assertTrue(all(p.suffix == ".png" for p in files))
+        with self.assertRaises(ValueError):
+            batch.discover_images(Path(tmp) / "missing")
+
+    def test_run_directory_and_reports(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self._make_dir(tmp)
+            result = batch.run_directory(
+                "Sobel 边缘提取", root,
+                steps=[{"tool": "image.sobel", "params": {}, "reason": "测试"}],
+                secondary_dir=None, out_dir=Path(tmp) / "out", save_images=True,
+            )
+            self.assertEqual(result["total"], 3)
+            self.assertEqual(result["ok"], 3)
+            self.assertEqual(result["failed"], 0)
+            self.assertEqual(result["steps"], ["image.sobel"])
+            for row in result["items"]:
+                self.assertEqual(row["status"], "ok")
+                self.assertTrue(row["output_file"])
+                self.assertTrue((Path(tmp) / "out" / row["output_file"]).is_file())
+            md = batch.to_markdown(result)
+            self.assertIn("GeoPipe 批量处理清单", md)
+            self.assertIn("tile-0.png", md)
+            csv_text = batch.to_csv(result)
+            self.assertIn("tile-2.png", csv_text)
+            self.assertIn("image.sobel", csv_text)
+
+    def test_run_directory_records_single_failure(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self._make_dir(tmp, count=2)
+            # 一张损坏影像：状态应为 error 但不中断其余文件
+            (root / "tile-1.png").write_bytes(b"broken png")
+            result = batch.run_directory(
+                "Sobel 边缘提取", root,
+                steps=[{"tool": "image.sobel", "params": {}, "reason": "测试"}],
+            )
+            self.assertEqual(result["total"], 2)
+            self.assertEqual(result["ok"], 1)
+            self.assertEqual(result["failed"], 1)
+            by_name = {r["file"]: r for r in result["items"]}
+            self.assertEqual(by_name["tile-0.png"]["status"], "ok")
+            self.assertEqual(by_name["tile-1.png"]["status"], "error")
+            self.assertTrue(by_name["tile-1.png"]["message"])
+
+    def test_run_directory_requires_plan(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self._make_dir(tmp, count=1)
+            with self.assertRaises(ValueError):
+                batch.run_directory("完全无关的查询内容zzz", root)
 
 
 class CliTest(unittest.TestCase):
