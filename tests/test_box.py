@@ -164,6 +164,14 @@ class GeoPipeTest(unittest.TestCase):
             self.assertGreater(row["cpp_ms"], 0)
             self.assertGreater(row["numpy_ms"], 0)
 
+    def test_benchmark_consistency_larger_image(self):
+        """回归：256×256 尺寸下 C++/NumPy 仍需逐像素一致。"""
+        result = benchmark.run(size=256, repeats=1)
+        self.assertTrue(result["available"])
+        for row in result["results"]:
+            self.assertTrue(row["match"], row)
+            self.assertEqual(row["max_pixel_diff"], 0)
+
 
 class BatchTest(unittest.TestCase):
     def _make_dir(self, tmp: str, count: int = 3) -> Path:

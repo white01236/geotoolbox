@@ -1,0 +1,118 @@
+{
+  "date": "2027-01-01",
+  "size": 512,
+  "repeats": 3,
+  "native": "geopipe-cpp-1.0.0",
+  "results": [
+    {
+      "tool": "image.smooth",
+      "label": "均值平滑滤波",
+      "size": "512×512",
+      "numpy_ms": 10.43,
+      "cpp_ms": 4.95,
+      "speedup": 2.11,
+      "max_pixel_diff": 0,
+      "metrics_match": true,
+      "match": true
+    },
+    {
+      "tool": "image.sharpen",
+      "label": "Unsharp 锐化",
+      "size": "512×512",
+      "numpy_ms": 10.84,
+      "cpp_ms": 7.81,
+      "speedup": 1.39,
+      "max_pixel_diff": 0,
+      "metrics_match": true,
+      "match": true
+    },
+    {
+      "tool": "image.sobel",
+      "label": "Sobel 边缘提取",
+      "size": "512×512",
+      "numpy_ms": 14.23,
+      "cpp_ms": 7.81,
+      "speedup": 1.82,
+      "max_pixel_diff": 0,
+      "metrics_match": true,
+      "match": true
+    },
+    {
+      "tool": "image.equalize",
+      "label": "直方图均衡化",
+      "size": "512×512",
+      "numpy_ms": 20.25,
+      "cpp_ms": 2.26,
+      "speedup": 8.97,
+      "max_pixel_diff": 0,
+      "metrics_match": true,
+      "match": true
+    },
+    {
+      "tool": "image.otsu",
+      "label": "Otsu 自动阈值二值化",
+      "size": "512×512",
+      "numpy_ms": 8.46,
+      "cpp_ms": 1.57,
+      "speedup": 5.38,
+      "max_pixel_diff": 0,
+      "metrics_match": true,
+      "match": true
+    },
+    {
+      "tool": "image.gamma",
+      "label": "伽马校正",
+      "size": "512×512",
+      "numpy_ms": 9.49,
+      "cpp_ms": 0.29,
+      "speedup": 32.21,
+      "max_pixel_diff": 0,
+      "metrics_match": true,
+      "match": true
+    },
+    {
+      "tool": "image.stretch_contrast",
+      "label": "百分比对比度拉伸",
+      "size": "512×512",
+      "numpy_ms": 12.34,
+      "cpp_ms": 13.2,
+      "speedup": 0.93,
+      "max_pixel_diff": 0,
+      "metrics_match": true,
+      "match": true
+    },
+    {
+      "tool": "image.morphology",
+      "label": "形态学运算",
+      "size": "512×512",
+      "numpy_ms": 8.06,
+      "cpp_ms": 6.44,
+      "speedup": 1.25,
+      "max_pixel_diff": 0,
+      "metrics_match": true,
+      "match": true
+    },
+    {
+      "tool": "image.stats",
+      "label": "影像统计",
+      "size": "512×512",
+      "numpy_ms": 14.35,
+      "cpp_ms": 1.85,
+      "speedup": 7.77,
+      "max_pixel_diff": 0,
+      "metrics_match": true,
+      "match": true
+    },
+    {
+      "tool": "rs.false_color",
+      "label": "假彩色合成",
+      "size": "512×512",
+      "numpy_ms": 5.88,
+      "cpp_ms": 1.1,
+      "speedup": 5.32,
+      "max_pixel_diff": 0,
+      "metrics_match": true,
+      "match": true
+    }
+  ]
+}
