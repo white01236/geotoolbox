@@ -68,15 +68,26 @@ void box_blur_double(const double* src, int h, int w, int k, std::vector<double>
             sum += row[std::min(w - 1, x + pad + 1)] - row[std::max(0, x - pad)];
         }
     }
+    // 纵向：按行推进 + 逐列累加器。旧版按列步进访问（tmp[y*w+x]，每次跨一行）
+    // 缓存命中率极差；改为每行整行顺序读写，每列仅维护一个滑动窗口和。
+    // 每列的累加顺序与旧版逐点滑窗完全一致，浮点结果逐位相同。
+    std::vector<double> col(static_cast<size_t>(w), 0.0);
     for (int x = 0; x < w; ++x) {
         double sum = 0.0;
         for (int dy = -pad; dy <= pad; ++dy) {
             sum += tmp[static_cast<size_t>(std::max(0, std::min(h - 1, dy))) * w + x];
         }
-        for (int y = 0; y < h; ++y) {
-            out[static_cast<size_t>(y) * w + x] = sum / (k * k);
-            sum += tmp[static_cast<size_t>(std::min(h - 1, y + pad + 1)) * w + x] -
-                   tmp[static_cast<size_t>(std::max(0, y - pad)) * w + x];
+        col[x] = sum;
+    }
+    for (int y = 0; y < h; ++y) {
+        double* orow = &out[static_cast<size_t>(y) * w];
+        for (int x = 0; x < w; ++x) {
+            orow[x] = col[x] / (k * k);
+        }
+        const double* arow = &tmp[static_cast<size_t>(std::min(h - 1, y + pad + 1)) * w];
+        const double* srow = &tmp[static_cast<size_t>(std::max(0, y - pad)) * w];
+        for (int x = 0; x < w; ++x) {
+            col[x] += arow[x] - srow[x];
         }
     }
 }
